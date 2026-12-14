@@ -1,0 +1,9 @@
+FROM hashicorp/vault:2.2.2 AS vault
+FROM ubuntu:24.04
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    bash openssl curl python3 ca-certificates procps \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=vault /bin/vault /usr/local/bin/vault
+RUN vault version
+WORKDIR /root
+CMD ["sleep","infinity"]

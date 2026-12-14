@@ -1,0 +1,20 @@
+services:
+  vault:
+    image: hashicorp/vault:2.2.2
+    cap_add: [IPC_LOCK]
+    environment: {VAULT_DEV_ROOT_TOKEN_ID: controle-dev}
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.7.4
+    command: ["start-dev"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+  poste:
+    build: ./poste
+    image: examen1-poste:1
+    init: true
+    depends_on: [vault, keycloak]
+    environment: {VAULT_ADDR: "http://vault:8200", VAULT_TOKEN: controle-dev}
+    working_dir: /root
+    volumes: ["./rendu:/rendu"]
+    command: ["sleep","infinity"]
